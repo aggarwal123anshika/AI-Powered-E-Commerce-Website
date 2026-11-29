@@ -70,7 +70,7 @@ function ShopContext({children}) {
         }
 
 
-    const UpdateQuantity = async (itemId, size, quantity) => {
+    const updateQuantity = async (itemId, size, quantity) => {
         let cartData = structuredClone(cartItem);
         cartData[itemId][size] = quantity
         setCartItem(cartData)
@@ -104,7 +104,7 @@ function ShopContext({children}) {
     }
 
 
-    const getCartAmount = async () => {
+    const getCartAmount =  () => {
         let totalAmount = 0;
         for(const items in cartItem) {
             let itemInfo = products.find((product) => product._id === items );
@@ -135,7 +135,7 @@ function ShopContext({children}) {
     let value = {
         products, currency, delivery_fee, getProducts,search,
         setSearch, showSearch, setShowSearch,cartItem, addToCart,
-        getCartCount, setCartItem, UpdateQuantity, getCartAmount
+        getCartCount, setCartItem, updateQuantity, getCartAmount
     }
 
   return (
