@@ -2,6 +2,8 @@ import React, { createContext, useContext, useEffect, useState } from 'react'
 import { authDataContext } from './authContext';
 import axios from 'axios';
 import { userDataContext } from './UserContext';
+import { toast } from 'react-toastify';
+// import { getUserCart } from '../../../backend/controller/cartController';
 export const shopDataContext = createContext()
 function ShopContext({children}) {
     let [products, setProducts] = useState([]);
@@ -47,12 +49,42 @@ function ShopContext({children}) {
             try {
                 await axios.post(serverUrl + '/api/cart/add', {itemId,size},
                     {withCredentials : true})
-                    setLoading(false)
+                    
             } catch (error) {
                 console.log(error)
-
             }
         } 
+    }
+
+
+    const getUserCart = async () => {
+            try {
+                const result = await axios.post(serverUrl + '/api/cart/get',
+                    {},{ withCredentials : true })
+
+                setCartItem(result.data)
+            } catch (error) {
+                console.log(error)
+                toast.error(error.message)
+            }
+        }
+
+
+    const UpdateQuantity = async (itemId, size, quantity) => {
+        let cartData = structuredClone(cartItem);
+        cartData[itemId][size] = quantity
+        setCartItem(cartData)
+
+        if(userData) {
+            try {
+                await axios.post(serverUrl + "/api/cart/update", {itemId,size,quantity},
+                    { withCredentials : true })
+            } catch (error) {
+                console.log(error)
+                
+            }
+        }
+        
     }
 
     const getCartCount = () => {
@@ -71,14 +103,39 @@ function ShopContext({children}) {
         return totalCount
     }
 
+
+    const getCartAmount = async () => {
+        let totalAmount = 0;
+        for(const items in cartItem) {
+            let itemInfo = products.find((product) => product._id === items );
+            for(const item in cartItem[items]) {
+                try {
+                    if(cartItem[items][item] > 0) {
+                        totalAmount += itemInfo.price * cartItem[items][item];
+                    }
+                } catch (error) {
+                    
+                }
+            }
+        }
+        return totalAmount
+        
+    }
+
     useEffect(()=>{
         getProducts()
     },[])
 
+    useEffect(()=> {
+        getUserCart()
+    },[])
+
+    
+
     let value = {
         products, currency, delivery_fee, getProducts,search,
         setSearch, showSearch, setShowSearch,cartItem, addToCart,
-        getCartCount, setCartItem
+        getCartCount, setCartItem, UpdateQuantity, getCartAmount
     }
 
   return (

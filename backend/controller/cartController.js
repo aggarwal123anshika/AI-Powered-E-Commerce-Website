@@ -149,7 +149,7 @@ export const UpdateCart = async (req, res) => {
     }
 };
 
-export const getUseCart = async (req, res) => {
+export const getUserCart = async (req, res) => {
     try {
         const userData = await User.findById(req.userId);
 
